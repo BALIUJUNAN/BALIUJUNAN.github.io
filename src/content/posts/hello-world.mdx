@@ -1,0 +1,37 @@
+---
+title: "Hello World — 博客搭建记录"
+description: "使用 Astro + GitHub Pages 搭建个人博客的完整过程记录"
+pubDate: 2026-06-15
+category: "技术笔记"
+tags: ["Astro", "GitHub", "Blog"]
+---
+
+## 为什么写博客？
+
+写作是最好的学习方式之一。把学到的东西写下来，不仅帮助自己巩固知识，也可能帮助到其他人。
+
+## 技术选型
+
+经过对比，我选择了以下方案：
+
+- **Astro** — 内容型网站的最佳选择，静态输出干净
+- **GitHub Pages** — 免费、稳定、适合个人博客
+- **GitHub Actions** — 自动构建和部署
+
+```typescript
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  site: 'https://baliujunan.github.io',
+});
+```
+
+## 下一步计划
+
+1. 完善文章分类和标签系统
+2. 添加全文搜索功能
+3. 接入评论系统
+4. 绑定自定义域名
+
+> 写博客最重要的不是技术栈，而是持续输出的习惯。

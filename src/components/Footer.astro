@@ -1,0 +1,57 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <p class="footer__copy">
+      © {year} BALIUJUNAN. Built with
+      <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>
+      &
+      <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a>.
+    </p>
+
+    <div class="footer__links">
+      <a href="https://github.com/BALIUJUNAN" target="_blank" rel="noopener" aria-label="GitHub">
+        GitHub
+      </a>
+      <a href="/rss.xml" aria-label="RSS">RSS</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding: var(--space-xl) 0;
+  }
+
+  .footer__inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+
+  .footer__copy {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .footer__links {
+    display: flex;
+    gap: var(--space-lg);
+    font-size: 0.85rem;
+  }
+
+  .footer__links a {
+    color: var(--text-secondary);
+  }
+
+  .footer__links a:hover {
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,70 @@
+---
+title: "Markdown 写作指南"
+description: "博客中常用的 Markdown 语法速查，包括代码块、表格、图片等"
+pubDate: 2026-06-14
+category: "工具效率"
+tags: ["Markdown", "Blog", "Productivity"]
+---
+
+## 基本语法
+
+### 标题
+
+使用 `#` 号标记标题，一个 `#` 是一级标题，两个是二级标题，以此类推。
+
+### 粗体和斜体
+
+- **粗体**：`**粗体**`
+- *斜体*：`*斜体*`
+- ***粗斜体***：`***粗斜体***`
+
+### 列表
+
+无序列表：
+- 第一项
+- 第二项
+  - 子项
+
+有序列表：
+1. 第一步
+2. 第二步
+3. 第三步
+
+### 代码
+
+行内代码：`console.log('hello')`
+
+代码块：
+
+```python
+def fibonacci(n: int) -> list[int]:
+    """生成斐波那契数列"""
+    fib = [0, 1]
+    for i in range(2, n):
+        fib.append(fib[-1] + fib[-2])
+    return fib[:n]
+
+print(fibonacci(10))
+```
+
+### 引用
+
+> 代码是写给人看的，附带能在机器上运行。
+> — Harold Abelson
+
+### 表格
+
+| 特性     | Astro | Hugo | Jekyll |
+| -------- | ----- | ---- | ------ |
+| 构建速度 | ⚡ 快  | ⚡ 极快 | 🐢 慢   |
+| 学习曲线 | 中等   | 中等  | 低     |
+| 生态     | 成长中 | 成熟  | 成熟   |
+
+### 链接和图片
+
+- 链接：[Astro 官网](https://astro.build)
+- 图片：`![描述](/images/example.webp)`
+
+---
+
+以上是博客中最常用的 Markdown 语法，足够应付绝大多数写作场景。

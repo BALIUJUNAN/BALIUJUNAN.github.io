@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.sortOrder - b.data.sortOrder
+);
+---
+
+<BaseLayout title="项目" description="个人项目作品展示">
+  <section class="section">
+    <h1 class="section__title" style="font-size: 1.5rem;">项目作品</h1>
+    <p style="color: var(--text-secondary); margin-bottom: var(--space-2xl);">
+      一些我参与或独立完成的项目
+    </p>
+
+    {projects.length > 0 ? (
+      <div class="grid grid--2">
+        {projects.map((project) => (
+          <ProjectCard project={project} />
+        ))}
+      </div>
+    ) : (
+      <div style="text-align: center; padding: var(--space-3xl) 0; color: var(--text-muted);">
+        <p style="font-size: 1.2rem; margin-bottom: var(--space-md);">🚀</p>
+        <p>还没有项目，去 <code>src/content/projects/</code> 添加吧！</p>
+      </div>
+    )}
+  </section>
+</BaseLayout>

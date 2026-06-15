@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const posts = (await getCollection('posts'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const categories = [...new Set(posts.map((p) => p.data.category))];
+---
+
+<BaseLayout title="文章" description="所有博客文章">
+  <section class="section">
+    <h1 class="section__title" style="font-size: 1.5rem;">所有文章</h1>
+    <p style="color: var(--text-secondary); margin-bottom: var(--space-2xl);">
+      共 {posts.length} 篇文章 · {categories.length} 个分类
+    </p>
+
+    {posts.length > 0 ? (
+      <div class="grid grid--2">
+        {posts.map((post) => (
+          <PostCard post={post} />
+        ))}
+      </div>
+    ) : (
+      <div style="text-align: center; padding: var(--space-3xl) 0; color: var(--text-muted);">
+        <p style="font-size: 1.2rem; margin-bottom: var(--space-md);">📝</p>
+        <p>还没有文章，去 <code>src/content/posts/</code> 写第一篇吧！</p>
+      </div>
+    )}
+  </section>
+</BaseLayout>
