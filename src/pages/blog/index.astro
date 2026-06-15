@@ -12,9 +12,9 @@ const categories = [...new Set(posts.map((p) => p.data.category))];
 
 <BaseLayout title="文章" description="所有博客文章">
   <section class="section">
-    <h1 class="section__title" style="font-size: 1.5rem;">所有文章</h1>
-    <p style="color: var(--text-secondary); margin-bottom: var(--space-2xl);">
-      共 {posts.length} 篇文章 · {categories.length} 个分类
+    <h1 class="section__title" style="font-size: 1.5rem;">文档索引</h1>
+    <p style="color: var(--text-secondary); margin-bottom: var(--space-2xl); font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.03em;">
+      TOTAL: {posts.length} DOCS · {categories.length} CATEGORIES
     </p>
 
     {posts.length > 0 ? (

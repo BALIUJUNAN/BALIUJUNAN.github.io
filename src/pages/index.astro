@@ -21,16 +21,16 @@ const techTags = [
 ---
 
 <BaseLayout title="Home">
-  <!-- Hero Section -->
+  <!-- Hero Section — Tactical Briefing -->
   <section class="hero section" style="text-align: center; padding-top: var(--space-3xl);">
-    <p class="hero__greeting" style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: var(--space-sm);">
-      👋 你好，我是
+    <p class="hero__greeting" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-sm); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em;">
+      OPERATIVE REGISTRY // 系统接入中
     </p>
-    <h1 class="hero__name" style="font-size: 2.5rem; margin-bottom: var(--space-md);">
+    <h1 class="hero__name">
       BALIUJUNAN
     </h1>
-    <p class="hero__tagline" style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: var(--space-2xl);">
-      计算机科学学生 / 刚入行开发者
+    <p class="hero__tagline" style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: var(--space-2xl); font-family: var(--font-mono); letter-spacing: 0.04em;">
+      CS STUDENT / DEVELOPER IN TRAINING
     </p>
 
     <div class="tags" style="justify-content: center; margin-bottom: var(--space-2xl);">
@@ -40,8 +40,8 @@ const techTags = [
     </div>
 
     <div style="display: flex; gap: var(--space-md); justify-content: center; flex-wrap: wrap;">
-      <a href="/blog/" class="btn btn--primary">阅读文章 →</a>
-      <a href="/about/" class="btn btn--outline">了解更多</a>
+      <a href="/blog/" class="btn btn--primary">ACCESS DOCS →</a>
+      <a href="/about/" class="btn btn--outline">OPERATIVE FILE</a>
     </div>
   </section>
 
@@ -79,22 +79,31 @@ const techTags = [
 
   <!-- Contact -->
   <section class="section" style="text-align: center;">
-    <h2 class="section__title" style="justify-content: center;">联系我</h2>
+    <h2 class="section__title" style="justify-content: center;">通讯频道</h2>
     <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">
-      欢迎通过以下方式联系我
+      欢迎通过以下方式建立通讯
     </p>
     <div style="display: flex; gap: var(--space-md); justify-content: center; flex-wrap: wrap;">
-      <a href="https://github.com/BALIUJUNAN" target="_blank" rel="noopener" class="btn btn--outline">GitHub</a>
-      <a href="mailto:2291425060@qq.com" class="btn btn--outline">Email</a>
+      <a href="https://github.com/BALIUJUNAN" target="_blank" rel="noopener" class="btn btn--outline">GITHUB</a>
+      <a href="mailto:2291425060@qq.com" class="btn btn--outline">EMAIL</a>
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .hero__name {
-    background: linear-gradient(135deg, var(--accent), #c084fc);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: var(--space-md);
+    color: var(--text-primary);
+    text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.08);
+  }
+
+  [data-theme='dark'] .hero__name {
+    text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
   }
 </style>

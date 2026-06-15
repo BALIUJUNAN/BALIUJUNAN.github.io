@@ -20,16 +20,18 @@ const readingTime = Math.max(1, Math.ceil(post.body!.split(/\s+/).length / 200))
 
 <BaseLayout title={title} description={description}>
   <article class="post container--narrow" style="max-width: var(--content-width); margin: 0 auto;">
-    <!-- Post Header -->
+    <!-- Post Header — Archive Card -->
     <header class="post__header">
+      <div class="post__header-label">DOCUMENT / {category.toUpperCase()}</div>
+
       <div class="post-meta" style="margin-bottom: var(--space-md);">
-        <span class="post-meta__item">📅 {formatDate(pubDate)}</span>
-        <span class="post-meta__item">📂 {category}</span>
-        <span class="post-meta__item">⏱️ {readingTime} min read</span>
+        <span class="post-meta__item">DATE / {formatDate(pubDate)}</span>
+        <span class="post-meta__item">CLASS / {category}</span>
+        <span class="post-meta__item">READ / {readingTime} MIN</span>
       </div>
 
-      <h1 style="font-size: 2rem; margin-bottom: var(--space-md);">{title}</h1>
-      <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: var(--space-lg);">
+      <h1 style="margin-bottom: var(--space-md);">{title}</h1>
+      <p style="color: var(--text-secondary); font-size: 1rem; margin-bottom: var(--space-lg);">
         {description}
       </p>
 
@@ -75,14 +77,14 @@ const readingTime = Math.max(1, Math.ceil(post.body!.split(/\s+/).length / 200))
     <nav class="post-nav" style="margin-top: var(--space-3xl); padding-top: var(--space-xl); border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: var(--space-lg); flex-wrap: wrap;">
       {prevPost ? (
         <a href={`/blog/${prevPost.id}/`} class="post-nav__link" style="flex: 1; min-width: 200px;">
-          <span style="font-size: 0.8rem; color: var(--text-muted);">← 上一篇</span>
-          <span style="display: block; font-weight: 600; color: var(--text-primary);">{prevPost.data.title}</span>
+          <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em;">← PREV DOC</span>
+          <span style="display: block; font-weight: 600; color: var(--text-primary); font-family: var(--font-display); letter-spacing: 0.02em; margin-top: 0.25rem;">{prevPost.data.title}</span>
         </a>
       ) : <div style="flex: 1;" />}
       {nextPost ? (
         <a href={`/blog/${nextPost.id}/`} class="post-nav__link" style="flex: 1; min-width: 200px; text-align: right;">
-          <span style="font-size: 0.8rem; color: var(--text-muted);">下一篇 →</span>
-          <span style="display: block; font-weight: 600; color: var(--text-primary);">{nextPost.data.title}</span>
+          <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em;">NEXT DOC →</span>
+          <span style="display: block; font-weight: 600; color: var(--text-primary); font-family: var(--font-display); letter-spacing: 0.02em; margin-top: 0.25rem;">{nextPost.data.title}</span>
         </a>
       ) : <div style="flex: 1;" />}
     </nav>
@@ -91,16 +93,45 @@ const readingTime = Math.max(1, Math.ceil(post.body!.split(/\s+/).length / 200))
 
 <style>
   .post__header {
-    padding: var(--space-3xl) 0 var(--space-lg);
+    position: relative;
+    margin-top: var(--space-2xl);
+    padding: var(--space-2xl);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--accent);
+    box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.12);
+  }
+
+  .post__header-label {
+    position: absolute;
+    top: -13px;
+    left: 24px;
+    padding: 2px 10px;
+    background: var(--accent);
+    color: #111;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .post__header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: none;
   }
 
   .post-nav__link {
     padding: var(--space-md);
-    border-radius: var(--radius-md);
+    border-radius: 0;
     transition: background var(--transition);
+    border: 1px solid transparent;
   }
 
   .post-nav__link:hover {
     background: var(--bg-secondary);
+    border-color: var(--border);
   }
 </style>

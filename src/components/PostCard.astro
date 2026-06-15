@@ -39,6 +39,14 @@ const formatDate = (d: Date) =>
     text-decoration: none;
     color: inherit;
     padding: var(--space-lg);
+    border-left: 4px solid var(--border);
+    transition:
+      border-color var(--transition),
+      box-shadow var(--transition);
+  }
+
+  .post-card:hover {
+    border-left-color: var(--accent);
   }
 
   .post-card__header {
@@ -46,12 +54,18 @@ const formatDate = (d: Date) =>
     justify-content: space-between;
     align-items: center;
     margin-bottom: var(--space-sm);
-    font-size: 0.8rem;
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
 
   .post-card__category {
     color: var(--accent);
-    font-weight: 600;
+    font-weight: 700;
+    border: 1px solid var(--accent);
+    padding: 0.1rem 0.45rem;
+    font-size: 0.7rem;
   }
 
   .post-card__date {
@@ -59,14 +73,17 @@ const formatDate = (d: Date) =>
   }
 
   .post-card__title {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     margin-bottom: var(--space-sm);
-    line-height: 1.4;
+    line-height: 1.35;
     color: var(--text-primary);
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
 
   .post-card__desc {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: var(--text-secondary);
     margin-bottom: var(--space-md);
     display: -webkit-box;

@@ -97,12 +97,20 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
   .tag-filter {
     cursor: pointer;
     border: none;
-    font-family: inherit;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
   }
 
   .tag-filter--active {
     background: var(--accent) !important;
-    color: #fff !important;
+    color: #111 !important;
+    border-color: var(--accent) !important;
+  }
+
+  .tag-filter--active::before {
+    opacity: 0;
   }
 
   .archive-year {
@@ -113,6 +121,11 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
     font-size: 1.3rem;
     margin-bottom: var(--space-md);
     color: var(--text-primary);
+    font-family: var(--font-display);
+    letter-spacing: 0.06em;
+    padding-bottom: var(--space-sm);
+    border-bottom: 2px solid var(--accent);
+    display: inline-block;
   }
 
   .archive-list {
@@ -126,10 +139,11 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
     gap: var(--space-md);
     padding: var(--space-sm) 0;
     border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
   }
 
   .archive-item__date {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     color: var(--text-muted);
     white-space: nowrap;
     min-width: 80px;
@@ -139,6 +153,9 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
     flex: 1;
     color: var(--text-primary);
     font-weight: 500;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
   }
 
   .archive-item__link:hover {
@@ -146,9 +163,13 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
   }
 
   .archive-item__category {
-    font-size: 0.75rem;
-    color: var(--text-muted);
+    font-size: 0.7rem;
+    color: var(--accent);
     white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: 1px solid var(--accent);
+    padding: 0.1rem 0.4rem;
   }
 
   @media (max-width: 768px) {
