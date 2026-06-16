@@ -13,11 +13,17 @@ const currentPath = Astro.url.pathname;
 <header class="header">
   <div class="container header__inner">
     <a href="/" class="header__logo">
-      <span class="header__logo-prefix">RI-</span>BALIUJUNAN
+      <span class="header__logo-hex">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" />
+          <text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" stroke="none" font-family="Barlow Condensed, sans-serif">R</text>
+        </svg>
+      </span>
+      <span class="header__logo-prefix">RL-</span>BALIUJUNAN
     </a>
 
     <nav class="header__nav" id="main-nav">
-      {navItems.map((item, i) => (
+      {navItems.map((item) => (
         <a
           href={item.href}
           class:list={[
@@ -34,8 +40,8 @@ const currentPath = Astro.url.pathname;
       <button
         id="theme-toggle"
         class="header__theme-btn"
-        aria-label="切换深色模式"
-        title="切换深色模式"
+        aria-label="切换主题"
+        title="切换主题"
       >
         <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -46,6 +52,9 @@ const currentPath = Astro.url.pathname;
       </button>
     </div>
   </div>
+
+  <!-- Scan line -->
+  <div class="header__scanline"></div>
 </header>
 
 <script is:inline>
@@ -72,10 +81,38 @@ const currentPath = Astro.url.pathname;
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(8, 11, 15, 0.94);
-    border-bottom: 2px solid var(--accent);
-    backdrop-filter: blur(12px);
+    background: rgba(15, 15, 15, 0.85);
+    border-bottom: 1px solid rgba(255, 98, 0, 0.2);
+    backdrop-filter: blur(20px);
     height: var(--header-height);
+  }
+
+  [data-theme='light'] .header {
+    background: rgba(240, 242, 245, 0.85);
+    border-bottom-color: rgba(255, 98, 0, 0.15);
+  }
+
+  .header__scanline {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 98, 0, 0.4) 20%,
+      rgba(255, 98, 0, 0.8) 50%,
+      rgba(255, 98, 0, 0.4) 80%,
+      transparent 100%
+    );
+    opacity: 0.5;
+    animation: scan-pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes scan-pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.7; }
   }
 
   .header__inner {
@@ -88,36 +125,53 @@ const currentPath = Astro.url.pathname;
   .header__logo {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 1.2rem;
-    color: #ffffff;
+    font-size: 1.15rem;
+    color: var(--text-primary);
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
   }
 
   .header__logo:hover {
     color: var(--accent);
   }
 
+  .header__logo:hover .header__logo-hex {
+    color: var(--accent);
+    filter: drop-shadow(0 0 6px rgba(255, 98, 0, 0.5));
+  }
+
+  .header__logo-hex {
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    transition: filter var(--transition);
+  }
+
   .header__logo-prefix {
     color: var(--accent);
-    margin-right: 0.15em;
+    margin-right: 0.05em;
+    opacity: 0.6;
+    font-size: 0.85em;
   }
 
   .header__nav {
     display: flex;
-    gap: 0;
+    gap: 0.25rem;
   }
 
   .header__link {
-    padding: 0.4em 0.85em;
+    padding: 0.4em 0.75em;
     border: 1px solid transparent;
-    border-radius: 0;
+    border-radius: var(--radius-sm);
     font-size: 0.82rem;
-    color: #9aa4b2;
+    color: var(--text-secondary);
     font-weight: 500;
     font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     transition:
       color var(--transition),
       background var(--transition),
@@ -126,14 +180,14 @@ const currentPath = Astro.url.pathname;
 
   .header__link:hover {
     color: var(--accent);
-    background: rgba(242, 201, 76, 0.08);
-    border-color: rgba(242, 201, 76, 0.3);
+    background: rgba(255, 98, 0, 0.06);
+    border-color: rgba(255, 98, 0, 0.2);
   }
 
   .header__link--active {
     color: var(--accent);
-    background: rgba(242, 201, 76, 0.1);
-    border-color: rgba(242, 201, 76, 0.45);
+    background: rgba(255, 98, 0, 0.08);
+    border-color: rgba(255, 98, 0, 0.3);
   }
 
   .header__actions {
@@ -148,10 +202,10 @@ const currentPath = Astro.url.pathname;
     justify-content: center;
     width: 32px;
     height: 32px;
-    border: 1px solid #2d3745;
-    border-radius: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     background: transparent;
-    color: #9aa4b2;
+    color: var(--text-secondary);
     cursor: pointer;
     transition:
       border-color var(--transition),
@@ -168,8 +222,8 @@ const currentPath = Astro.url.pathname;
   [data-theme='dark'] .icon-moon { display: none; }
   [data-theme='light'] .icon-sun  { display: none; }
   [data-theme='light'] .icon-moon { display: block; }
-  html:not([data-theme]) .icon-sun  { display: none; }
-  html:not([data-theme]) .icon-moon { display: block; }
+  html:not([data-theme]) .icon-sun  { display: block; }
+  html:not([data-theme]) .icon-moon { display: none; }
 
   .header__menu-btn {
     display: none;
@@ -179,7 +233,7 @@ const currentPath = Astro.url.pathname;
     height: 32px;
     border: none;
     background: transparent;
-    color: #9aa4b2;
+    color: var(--text-secondary);
     cursor: pointer;
   }
 
@@ -190,10 +244,16 @@ const currentPath = Astro.url.pathname;
       top: var(--header-height);
       left: 0;
       right: 0;
-      background: rgba(8, 11, 15, 0.97);
-      border-bottom: 2px solid var(--accent);
+      background: rgba(15, 15, 15, 0.97);
+      border-bottom: 1px solid rgba(255, 98, 0, 0.2);
+      backdrop-filter: blur(20px);
       flex-direction: column;
       padding: var(--space-md);
+      gap: 0.25rem;
+    }
+
+    [data-theme='light'] .header__nav {
+      background: rgba(240, 242, 245, 0.97);
     }
 
     .header__nav--open {

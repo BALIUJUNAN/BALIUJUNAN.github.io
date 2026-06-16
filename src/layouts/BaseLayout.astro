@@ -11,13 +11,13 @@ interface Props {
 
 const {
   title,
-  description = '一个用于记录技术实践、项目复盘和个人思考的轻量级个人站点',
+  description = 'BALIUJUNAN 的个人博客 — 记录技术笔记、项目总结与个人思考',
   ogImage,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title === 'Home'
-  ? "BALIUJUNAN // Tactical Documentation System"
+  ? "BALIUJUNAN // 个人博客"
   : `${title} | BALIUJUNAN`;
 ---
 
@@ -40,7 +40,7 @@ const fullTitle = title === 'Home'
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
 
@@ -49,21 +49,95 @@ const fullTitle = title === 'Home'
 
     <title>{fullTitle}</title>
 
-    <!-- Dark mode script (inline to avoid FOUC) -->
+    <!-- Dark mode script (inline to avoid FOUC) — default dark -->
     <script is:inline>
       (function () {
         const saved = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const theme = saved || (prefersDark ? 'dark' : 'light');
+        const theme = saved || 'dark';
         document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>
   </head>
   <body>
+    <!-- Lab atmosphere canvas -->
+    <canvas id="lab-canvas"></canvas>
+
     <Header />
-    <main class="container">
+    <main class="container fade-in">
       <slot />
     </main>
     <Footer />
+
+    <!-- Lab particle / data flow background -->
+    <script is:inline>
+      (function () {
+        const canvas = document.getElementById('lab-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const PARTICLE_COUNT = 35;
+        let w, h;
+
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+
+        function createParticle() {
+          return {
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            size: Math.random() * 2 + 0.5,
+            alpha: Math.random() * 0.4 + 0.1,
+          };
+        }
+
+        function init() {
+          resize();
+          particles = Array.from({ length: PARTICLE_COUNT }, createParticle);
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          const color = isDark ? '255, 98, 0' : '255, 98, 0';
+
+          particles.forEach((p, i) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > w) p.vx *= -1;
+            if (p.y < 0 || p.y > h) p.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${color}, ${p.alpha})`;
+            ctx.fill();
+
+            // Draw connections
+            for (let j = i + 1; j < particles.length; j++) {
+              const p2 = particles[j];
+              const dx = p.x - p2.x;
+              const dy = p.y - p2.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 160) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = `rgba(${color}, ${0.08 * (1 - dist / 160)})`;
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+              }
+            }
+          });
+          requestAnimationFrame(draw);
+        }
+
+        init();
+        draw();
+        window.addEventListener('resize', resize);
+      })();
+    </script>
   </body>
 </html>

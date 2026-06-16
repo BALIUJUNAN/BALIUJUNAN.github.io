@@ -1,26 +1,32 @@
 /* ========================================
    BALIUJUNAN's Blog — Global Styles
-   Design: Rhodes Island Tactical Documentation
-   Palette: Black · Gray · White · Warning Yellow
+   Design: Rhine Lab / Research Institute
+   Palette: Deep Black · Cold White · High-Orange · Cyan
    ======================================== */
 
 /* ---------- CSS Variables ---------- */
 :root {
-  /* Colors — Light (Tactical Gray) */
-  --bg: #f2f3f5;
-  --bg-secondary: #e4e7eb;
-  --text-primary: #101216;
-  --text-secondary: #4b5563;
-  --text-muted: #7b8490;
-  --border: #c0c6ce;
-  --accent: #f2c94c;
-  --accent-hover: #ffdd57;
-  --accent-light: rgba(242, 201, 76, 0.15);
-  --danger: #e5484d;
-  --code-bg: #e4e7eb;
-  --card-bg: #ffffff;
-  --card-shadow: 6px 6px 0 rgba(0, 0, 0, 0.12);
-  --terminal-bg: #101216;
+  /* Colors — Light (Sterile Lab Mode) */
+  --bg: #f0f2f5;
+  --bg-secondary: #e8eaed;
+  --text-primary: #1a1a2e;
+  --text-secondary: #4a4a5a;
+  --text-muted: #8a8a9a;
+  --border: #d0d4dc;
+  --accent: #FF6200;
+  --accent-hover: #FF8A00;
+  --accent-glow: rgba(255, 98, 0, 0.25);
+  --accent-light: rgba(255, 98, 0, 0.08);
+  --cyan: #00D4FF;
+  --cyan-glow: rgba(0, 212, 255, 0.2);
+  --danger: #ff4757;
+  --code-bg: #e8eaed;
+  --card-bg: rgba(255, 255, 255, 0.72);
+  --card-border: rgba(0, 0, 0, 0.06);
+  --card-shadow: 0 2px 24px rgba(0, 0, 0, 0.06);
+  --terminal-bg: #1a1a2e;
+  --glass-blur: 16px;
+  --grid-color: rgba(0, 0, 0, 0.025);
 
   /* Layout */
   --content-width: 740px;
@@ -41,31 +47,37 @@
   --space-2xl: 3rem;
   --space-3xl: 4rem;
 
-  /* Radius — industrial, sharp */
-  --radius-sm: 0px;
-  --radius-md: 2px;
-  --radius-lg: 3px;
+  /* Radius — soft, modern lab panels */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
 
   /* Transition */
-  --transition: 0.15s ease;
+  --transition: 0.2s ease;
 }
 
-/* ---------- Dark Mode (Tactical Terminal) ---------- */
+/* ---------- Dark Mode (Deep Lab / Default) ---------- */
 [data-theme='dark'] {
-  --bg: #080b0f;
-  --bg-secondary: #11161d;
-  --text-primary: #e7edf3;
-  --text-secondary: #9aa4b2;
-  --text-muted: #687385;
-  --border: #2d3745;
-  --accent: #f2c94c;
-  --accent-hover: #ffe066;
-  --accent-light: rgba(242, 201, 76, 0.12);
-  --danger: #ff4d4f;
-  --code-bg: #0d1117;
-  --card-bg: #11161d;
-  --card-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
-  --terminal-bg: #0d1117;
+  --bg: #0F0F0F;
+  --bg-secondary: #1A1A2A;
+  --text-primary: #EAEAEA;
+  --text-secondary: #9CA3B0;
+  --text-muted: #5A6270;
+  --border: rgba(255, 255, 255, 0.08);
+  --accent: #FF6200;
+  --accent-hover: #FF8A00;
+  --accent-glow: rgba(255, 98, 0, 0.35);
+  --accent-light: rgba(255, 98, 0, 0.1);
+  --cyan: #00D4FF;
+  --cyan-glow: rgba(0, 212, 255, 0.15);
+  --danger: #ff4757;
+  --code-bg: #141420;
+  --card-bg: rgba(26, 26, 42, 0.6);
+  --card-border: rgba(255, 255, 255, 0.06);
+  --card-shadow: 0 4px 32px rgba(0, 0, 0, 0.3);
+  --terminal-bg: #0d0d1a;
+  --glass-blur: 20px;
+  --grid-color: rgba(255, 255, 255, 0.015);
 }
 
 /* ---------- Reset ---------- */
@@ -91,24 +103,17 @@ html {
     color var(--transition);
 }
 
-/* Tactical grid background */
+/* Lab grid background */
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  position: relative;
   background:
-    linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
     var(--bg);
-  background-size: 28px 28px;
-}
-
-[data-theme='dark'] body {
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    var(--bg);
-  background-size: 28px 28px;
+  background-size: 40px 40px;
 }
 
 img,
@@ -139,7 +144,7 @@ h6 {
   line-height: 1.2;
   font-weight: 700;
   font-family: var(--font-display);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 h1 { font-size: 2.2rem; }
@@ -156,6 +161,12 @@ hr {
   border-top: 1px solid var(--border);
   margin: var(--space-xl) 0;
   opacity: 0.5;
+}
+
+/* Selection color */
+::selection {
+  background: rgba(255, 98, 0, 0.25);
+  color: var(--text-primary);
 }
 
 /* ---------- Container ---------- */
@@ -177,29 +188,24 @@ hr {
   line-height: 1.8;
 }
 
-/* Section headers — tactical label style */
+/* Section headers — clean lab report style */
 .prose h2 {
   position: relative;
   margin-top: var(--space-3xl);
   margin-bottom: var(--space-md);
-  padding: 0.55rem 0.85rem;
-  border-bottom: none;
-  background: var(--text-primary);
-  color: var(--bg);
+  padding: 0.5rem 0 0.55rem;
+  border-bottom: 2px solid var(--accent);
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   letter-spacing: 0.06em;
 }
 
 .prose h2::before {
-  content: "SECTION";
-  margin-right: 0.75rem;
+  content: "§";
+  margin-right: 0.6rem;
   color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  vertical-align: 1px;
+  opacity: 0.7;
 }
 
 .prose h3 {
@@ -207,7 +213,7 @@ hr {
   margin-top: var(--space-2xl);
   margin-bottom: var(--space-sm);
   padding-left: 0.85rem;
-  border-left: 4px solid var(--accent);
+  border-left: 3px solid var(--cyan);
   font-family: var(--font-display);
 }
 
@@ -225,29 +231,31 @@ hr {
   margin-bottom: var(--space-xs);
 }
 
-/* Blockquote — NOTICE panel */
+/* Blockquote — research note */
 .prose blockquote {
-  border: 1px solid var(--accent);
-  border-left: 4px solid var(--accent);
-  border-radius: 0;
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  border-left: 3px solid var(--cyan);
+  border-radius: var(--radius-md);
   padding: var(--space-lg);
   margin: var(--space-lg) 0;
-  background: var(--accent-light);
+  background: rgba(0, 212, 255, 0.04);
   position: relative;
   color: var(--text-secondary);
+  backdrop-filter: blur(4px);
 }
 
 .prose blockquote::before {
-  content: "NOTICE";
+  content: "NOTE";
   display: inline-block;
   margin-bottom: 0.5rem;
   padding: 0.1rem 0.5rem;
-  background: var(--accent);
-  color: #111;
+  background: var(--cyan);
+  color: #0a0a12;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
+  border-radius: 3px;
 }
 
 .prose blockquote p {
@@ -267,16 +275,18 @@ hr {
   font-family: var(--font-mono);
   font-size: 0.85rem;
   background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  backdrop-filter: blur(var(--glass-blur));
 }
 
 .prose th {
-  background: var(--text-primary);
-  color: var(--bg);
+  background: rgba(255, 98, 0, 0.1);
+  color: var(--text-primary);
   text-align: left;
   padding: 0.7rem 0.85rem;
-  border: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   letter-spacing: 0.06em;
   font-weight: 600;
   font-size: 0.8rem;
@@ -284,7 +294,11 @@ hr {
 
 .prose td {
   padding: 0.65rem 0.85rem;
-  border: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.prose tr:last-child td {
+  border-bottom: none;
 }
 
 .prose tr:hover td {
@@ -308,7 +322,7 @@ code {
   font-size: 0.85em;
   background: var(--code-bg);
   padding: 0.15em 0.45em;
-  border-radius: 0;
+  border-radius: 4px;
   border: 1px solid var(--border);
   word-break: break-word;
 }
@@ -317,14 +331,14 @@ pre {
   position: relative;
   background: var(--terminal-bg) !important;
   color: #dbe4ee;
-  border: 1px solid #30363d;
-  border-radius: 0;
+  border: 1px solid rgba(255, 98, 0, 0.15);
+  border-radius: var(--radius-md);
   padding: 2.8rem 1.25rem 1.25rem;
   overflow-x: auto;
   margin: var(--space-xl) 0;
   font-size: 0.85rem;
   line-height: 1.65;
-  box-shadow: var(--card-shadow);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
 }
 
 /* Terminal header bar */
@@ -336,13 +350,14 @@ pre::before {
   right: 0;
   height: 2rem;
   padding: 0.3rem 0.85rem;
-  background: #161b22;
-  border-bottom: 1px solid #30363d;
+  background: rgba(255, 98, 0, 0.08);
+  border-bottom: 1px solid rgba(255, 98, 0, 0.15);
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.1em;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 
 /* Try to detect language from Shiki data-language attribute */
@@ -361,7 +376,7 @@ pre code {
 
 /* --- Shiki dual-theme activation --- */
 html[data-theme='dark'] pre.astro-code {
-  background-color: #0d1117 !important;
+  background-color: #0d0d1a !important;
   color: #dbe4ee !important;
 }
 
@@ -370,14 +385,14 @@ html[data-theme='dark'] pre.astro-code .line span {
 }
 
 html:not([data-theme='dark']) pre.astro-code {
-  background-color: #0d1117 !important;
-  color: #24292e !important;
+  background-color: #1a1a2e !important;
+  color: #dbe4ee !important;
 }
 
 /* Keep terminal dark in both themes — it's a terminal, always dark */
 pre[data-language]::before {
-  background: #161b22;
-  border-bottom-color: #30363d;
+  background: rgba(255, 98, 0, 0.08);
+  border-bottom-color: rgba(255, 98, 0, 0.15);
 }
 
 /* ---------- Tags (Chip / ID Label) ---------- */
@@ -387,9 +402,9 @@ pre[data-language]::before {
   gap: 0.2em;
   padding: 0.2rem 0.6rem;
   font-size: 0.72rem;
-  border-radius: 0;
-  background: transparent;
-  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: rgba(255, 98, 0, 0.06);
+  border: 1px solid rgba(255, 98, 0, 0.25);
   color: var(--accent);
   font-weight: 600;
   font-family: var(--font-mono);
@@ -397,7 +412,8 @@ pre[data-language]::before {
   letter-spacing: 0.04em;
   transition:
     background var(--transition),
-    color var(--transition);
+    color var(--transition),
+    box-shadow var(--transition);
 }
 
 .tag::before {
@@ -407,7 +423,8 @@ pre[data-language]::before {
 
 .tag:hover {
   background: var(--accent);
-  color: #111;
+  color: #fff;
+  box-shadow: 0 0 12px var(--accent-glow);
 }
 
 .tags {
@@ -416,34 +433,42 @@ pre[data-language]::before {
   gap: var(--space-sm);
 }
 
-/* ---------- Cards (Tactical Panel) ---------- */
+/* ---------- Cards (Glass Research Panel) ---------- */
 .card {
   background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
   padding: var(--space-lg);
   box-shadow: var(--card-shadow);
+  backdrop-filter: blur(var(--glass-blur));
   transition:
     box-shadow var(--transition),
-    border-color var(--transition);
+    border-color var(--transition),
+    transform var(--transition);
 }
 
 .card:hover {
-  border-color: var(--accent);
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.18);
+  border-color: rgba(255, 98, 0, 0.3);
+  box-shadow:
+    0 4px 32px rgba(0, 0, 0, 0.15),
+    0 0 0 1px rgba(255, 98, 0, 0.1);
+  transform: translateY(-2px);
 }
 
 [data-theme='dark'] .card:hover {
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 8px 40px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 98, 0, 0.15),
+    0 0 30px rgba(255, 98, 0, 0.05);
 }
 
-/* ---------- Button (Industrial) ---------- */
+/* ---------- Button (Lab Interface) ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
   padding: 0.5em 1.2em;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   font-size: 0.85rem;
   font-weight: 600;
   font-family: var(--font-mono);
@@ -452,30 +477,33 @@ pre[data-language]::before {
   transition:
     background var(--transition),
     color var(--transition),
-    border-color var(--transition);
+    border-color var(--transition),
+    box-shadow var(--transition);
   cursor: pointer;
   border: none;
 }
 
 .btn--primary {
   background: var(--accent);
-  color: #111;
+  color: #fff;
 }
 
 .btn--primary:hover {
   background: var(--accent-hover);
-  color: #111;
+  color: #fff;
+  box-shadow: 0 0 20px var(--accent-glow);
 }
 
 .btn--outline {
   background: transparent;
-  border: 2px solid var(--border);
+  border: 1.5px solid var(--border);
   color: var(--text-primary);
 }
 
 .btn--outline:hover {
   border-color: var(--accent);
   color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
 }
 
 /* ---------- Grid ---------- */
@@ -528,26 +556,29 @@ pre[data-language]::before {
 .post-meta__item {
   border: 1px solid var(--border);
   padding: 0.2rem 0.55rem;
-  background: var(--bg-secondary);
+  border-radius: 4px;
+  background: rgba(0, 212, 255, 0.04);
   color: var(--text-secondary);
   letter-spacing: 0.03em;
 }
 
 .post-meta__item:first-child {
-  border-color: var(--accent);
+  border-color: rgba(255, 98, 0, 0.4);
   color: var(--accent);
+  background: rgba(255, 98, 0, 0.06);
 }
 
-/* ---------- Table of Contents (Mission Index) ---------- */
+/* ---------- Table of Contents (Research Index) ---------- */
 .toc {
-  background: var(--terminal-bg);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
-  border-radius: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
   padding: var(--space-lg);
   margin-bottom: var(--space-2xl);
   box-shadow: var(--card-shadow);
-  color: #dbe4ee;
+  backdrop-filter: blur(var(--glass-blur));
+  color: var(--text-primary);
 }
 
 .toc__title {
@@ -578,7 +609,7 @@ pre[data-language]::before {
 
 .toc__list a {
   font-size: 0.85rem;
-  color: #9aa4b2;
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   transition: color var(--transition);
   display: inline-block;
@@ -620,4 +651,51 @@ pre[data-language]::before {
   .grid--2 {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Scan Line Animation ---------- */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes data-flow {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+
+/* Utility: fade-in on load */
+.fade-in {
+  animation: fadeIn 0.6s ease both;
+}
+
+.fade-in-delay-1 { animation-delay: 0.1s; }
+.fade-in-delay-2 { animation-delay: 0.2s; }
+.fade-in-delay-3 { animation-delay: 0.3s; }
+.fade-in-delay-4 { animation-delay: 0.4s; }
+
+/* ---------- Background Canvas ---------- */
+#lab-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+[data-theme='light'] #lab-canvas {
+  opacity: 0.15;
 }

@@ -8,14 +8,20 @@ const posts = (await getCollection('posts'))
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 
 const categories = [...new Set(posts.map((p) => p.data.category))];
+const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 ---
 
-<BaseLayout title="文章" description="所有博客文章">
+<BaseLayout title="研究记录" description="实验记录与研究日志">
   <section class="section">
-    <h1 class="section__title" style="font-size: 1.5rem;">文档索引</h1>
-    <p style="color: var(--text-secondary); margin-bottom: var(--space-2xl); font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.03em;">
-      TOTAL: {posts.length} DOCS · {categories.length} CATEGORIES
-    </p>
+    <div class="page-header">
+      <div class="page-header__meta">
+        <span class="page-header__label">BLOG INDEX</span>
+      </div>
+      <h1 class="page-header__title">文章</h1>
+      <p class="page-header__stats">
+        共 <strong>{posts.length}</strong> 篇文章 · <strong>{categories.length}</strong> 个分类 · <strong>{allTags.length}</strong> 个标签
+      </p>
+    </div>
 
     {posts.length > 0 ? (
       <div class="grid grid--2">
@@ -24,10 +30,70 @@ const categories = [...new Set(posts.map((p) => p.data.category))];
         ))}
       </div>
     ) : (
-      <div style="text-align: center; padding: var(--space-3xl) 0; color: var(--text-muted);">
-        <p style="font-size: 1.2rem; margin-bottom: var(--space-md);">📝</p>
-        <p>还没有文章，去 <code>src/content/posts/</code> 写第一篇吧！</p>
+      <div class="empty-state">
+        <div class="empty-state__icon">📋</div>
+        <p class="empty-state__text">暂无文章</p>
+        <p class="empty-state__hint">前往 <code>src/content/posts/</code> 创建第一篇文章</p>
       </div>
     )}
   </section>
 </BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .page-header__meta {
+    margin-bottom: var(--space-sm);
+  }
+
+  .page-header__label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .page-header__title {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--space-sm);
+  }
+
+  .page-header__stats {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.03em;
+    margin: 0;
+  }
+
+  .page-header__stats strong {
+    color: var(--accent);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: var(--space-3xl) 0;
+    color: var(--text-muted);
+  }
+
+  .empty-state__icon {
+    font-size: 2rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .empty-state__text {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    margin-bottom: var(--space-sm);
+    color: var(--text-secondary);
+  }
+
+  .empty-state__hint {
+    font-size: 0.85rem;
+  }
+</style>

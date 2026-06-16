@@ -1,48 +1,391 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const researchAreas = [
+  { icon: '🌐', label: 'Web 开发', desc: '前端与后端全栈技术', color: '#FF6200' },
+  { icon: '🤖', label: 'AI 应用', desc: '人工智能技术应用', color: '#00D4FF' },
+  { icon: '🔧', label: '工具与效率', desc: '开发工具与自动化', color: '#9CA3B0' },
+  { icon: '📖', label: '开源贡献', desc: '参与和维护开源项目', color: '#FF6200' },
+];
+
+const timeline = [
+  { year: '2024', event: '开始系统学习计算机科学', status: 'completed' },
+  { year: '2025', event: '深入 Web 开发与 AI 领域', status: 'completed' },
+  { year: '2026', event: '建立个人博客，持续学习与实践', status: 'active' },
+];
 ---
 
-<BaseLayout title="关于" description="关于 BALIUJUNAN">
+<BaseLayout title="研究员档案" description="研究员 BALIUJUNAN 档案">
   <section class="section" style="max-width: var(--content-width); margin: 0 auto;">
-    <h1 style="font-size: 2rem; margin-bottom: var(--space-lg); font-family: var(--font-display); letter-spacing: 0.06em; text-transform: uppercase;">
-      Operative File // 干员档案
-    </h1>
+    <!-- Header -->
+    <div class="profile-header">
+      <div class="profile-header__badge">
+        <span class="profile-header__id">ID / BALIUJUNAN</span>
+        <span class="profile-header__level">CLEARANCE / LEVEL-3</span>
+      </div>
 
-    <div class="prose">
-      <p>你好，我是 <strong>BALIUJUNAN</strong>，一名计算机科学学生，正在成为开发者的路上。</p>
+      <h1 class="profile-header__title">关于我</h1>
+      <p class="profile-header__subtitle">ABOUT ME</p>
+    </div>
 
-      <h2>技术方向</h2>
+    <!-- Identity Card -->
+    <div class="profile-card card">
+      <div class="profile-card__left">
+        <div class="profile-card__avatar">
+          <div class="profile-card__avatar-inner">
+            <svg viewBox="0 0 80 80" width="80" height="80" fill="none">
+              <rect width="80" height="80" rx="12" fill="rgba(255,98,0,0.08)" stroke="rgba(255,98,0,0.3)" stroke-width="1.5"/>
+              <text x="40" y="48" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="32" fill="var(--accent)">B</text>
+            </svg>
+          </div>
+          <span class="profile-card__status">
+            <span class="profile-card__status-dot"></span>
+            ACTIVE
+          </span>
+        </div>
+      </div>
+
+      <div class="profile-card__right">
+        <div class="profile-card__field">
+          <span class="profile-card__label">姓名</span>
+          <span class="profile-card__value">BALIUJUNAN</span>
+        </div>
+        <div class="profile-card__field">
+          <span class="profile-card__label">身份</span>
+          <span class="profile-card__value">计算机科学在读学生</span>
+        </div>
+        <div class="profile-card__field">
+          <span class="profile-card__label">方向</span>
+          <span class="profile-card__value">Web 开发 · AI 应用 · 开源项目</span>
+        </div>
+        <div class="profile-card__field">
+          <span class="profile-card__label">状态</span>
+          <span class="profile-card__value">持续学习中</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="prose" style="margin-top: var(--space-2xl);">
+      <h2>简介</h2>
       <p>
-        我目前关注以下方向，也在持续学习和探索中：
+        我是 <strong>BALIUJUNAN</strong>，一名计算机科学专业的在读学生。这个博客用于记录我在学习与实践过程中的技术笔记、项目总结和个人思考。
       </p>
-      <ul>
-        <li>Web 开发（前端 & 后端）</li>
-        <li>编程语言与工具</li>
-        <li>AI 应用与实践</li>
-        <li>开源项目</li>
-      </ul>
+    </div>
 
-      <h2>关于这个博客</h2>
-      <p>
-        这个博客是我的个人空间，用来记录：
-      </p>
+    <!-- Research Areas -->
+    <div class="research-areas">
+      <h2 class="section__title" style="margin-top: var(--space-2xl);">技术方向</h2>
+      <div class="research-areas__grid">
+        {researchAreas.map((area) => (
+          <div class="research-area">
+            <span class="research-area__icon">{area.icon}</span>
+            <span class="research-area__label" style={`color: ${area.color};`}>{area.label}</span>
+            <span class="research-area__desc">{area.desc}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline">
+      <h2 class="section__title" style="margin-top: var(--space-2xl);">个人经历</h2>
+      <div class="timeline__list">
+        {timeline.map((item, i) => (
+          <div class={`timeline__item ${item.status === 'active' ? 'timeline__item--active' : ''}`}>
+            <div class="timeline__marker">
+              <span class="timeline__dot" style={`background: ${item.status === 'active' ? 'var(--accent)' : 'var(--text-muted)'};`}></span>
+              {i < timeline.length - 1 && <span class="timeline__line"></span>}
+            </div>
+            <div class="timeline__content">
+              <span class="timeline__year">{item.year}</span>
+              <span class="timeline__event">{item.event}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="prose" style="margin-top: var(--space-2xl);">
+      <h2>博客内容</h2>
       <ul>
         <li><strong>技术笔记</strong> — 学习过程中值得沉淀的知识</li>
         <li><strong>项目复盘</strong> — 做过的项目、踩过的坑</li>
-        <li><strong>读书笔记</strong> — 读过的书、想过的事</li>
+        <li><strong>读书笔记</strong> — 阅读记录与思考</li>
         <li><strong>工具效率</strong> — 提升开发效率的方法和工具</li>
-        <li><strong>随笔</strong> — 对生活和行业的思考</li>
+        <li><strong>随笔</strong> — 对生活和行业的观察</li>
       </ul>
+    </div>
 
-      <h2>通讯频道</h2>
-      <ul>
-        <li>GitHub: <a href="https://github.com/BALIUJUNAN" target="_blank" rel="noopener">@BALIUJUNAN</a></li>
-        <li>Email: <a href="mailto:2291425060@qq.com">2291425060@qq.com</a></li>
-      </ul>
-
-      <p>
-        如果你对我的文章有任何想法，欢迎通过以上方式建立通讯。
+    <!-- Contact -->
+    <div class="contact-card card" style="margin-top: var(--space-2xl); text-align: center;">
+      <h3 style="font-family: var(--font-display); margin-bottom: var(--space-md); letter-spacing: 0.06em;">联系方式</h3>
+      <p style="color: var(--text-secondary); margin-bottom: var(--space-lg); font-size: 0.9rem;">
+        欢迎通过以下方式与我联系
       </p>
+      <div style="display: flex; gap: var(--space-md); justify-content: center; flex-wrap: wrap;">
+        <a href="https://github.com/BALIUJUNAN" target="_blank" rel="noopener" class="btn btn--outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          GITHUB
+        </a>
+        <a href="mailto:2291425060@qq.com" class="btn btn--outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4L12 13 2 4"/></svg>
+          EMAIL
+        </a>
+      </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /* Profile Header */
+  .profile-header {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .profile-header__badge {
+    display: flex;
+    gap: var(--space-md);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: var(--space-md);
+    flex-wrap: wrap;
+  }
+
+  .profile-header__id {
+    color: var(--accent);
+  }
+
+  .profile-header__level {
+    color: var(--cyan);
+  }
+
+  .profile-header__title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--space-xs);
+  }
+
+  .profile-header__subtitle {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  /* Profile Card */
+  .profile-card {
+    display: flex;
+    gap: var(--space-xl);
+    align-items: flex-start;
+  }
+
+  .profile-card__left {
+    flex-shrink: 0;
+  }
+
+  .profile-card__avatar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .profile-card__avatar-inner {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(255, 98, 0, 0.1);
+  }
+
+  .profile-card__status {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: #28c840;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .profile-card__status-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #28c840;
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  .profile-card__right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .profile-card__field {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-md);
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .profile-card__field:last-child {
+    border-bottom: none;
+  }
+
+  .profile-card__label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    min-width: 100px;
+    flex-shrink: 0;
+  }
+
+  .profile-card__value {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.02em;
+  }
+
+  /* Research Areas */
+  .research-areas__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-md);
+  }
+
+  .research-area {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: var(--space-lg);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(var(--glass-blur));
+    transition: border-color var(--transition), transform var(--transition);
+  }
+
+  .research-area:hover {
+    border-color: rgba(255, 98, 0, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .research-area__icon {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-xs);
+  }
+
+  .research-area__label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+  }
+
+  .research-area__desc {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  /* Timeline */
+  .timeline__list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .timeline__item {
+    display: flex;
+    gap: var(--space-md);
+    padding: var(--space-sm) 0;
+  }
+
+  .timeline__marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding-top: 0.3rem;
+  }
+
+  .timeline__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .timeline__item--active .timeline__dot {
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  .timeline__line {
+    width: 1px;
+    flex: 1;
+    min-height: 24px;
+    background: var(--border);
+  }
+
+  .timeline__content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-bottom: var(--space-md);
+  }
+
+  .timeline__year {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .timeline__event {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+  }
+
+  .timeline__item--active .timeline__event {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Contact Card */
+  .contact-card {
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    .profile-card {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .profile-card__right {
+      width: 100%;
+    }
+
+    .profile-card__field {
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .profile-card__label {
+      min-width: auto;
+    }
+  }
+</style>

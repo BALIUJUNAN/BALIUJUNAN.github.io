@@ -4,18 +4,26 @@ const year = new Date().getFullYear();
 
 <footer class="footer">
   <div class="container footer__inner">
-    <p class="footer__copy">
-      © {year} BALIUJUNAN. Built with
-      <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>
-      &
-      <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a>.
-    </p>
+    <div class="footer__left">
+      <p class="footer__copy">
+        © {year} BALIUJUNAN. All rights reserved.
+      </p>
+      <p class="footer__tech">
+        Built with
+        <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>
+        &
+        <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a>
+      </p>
+    </div>
 
     <div class="footer__links">
       <a href="https://github.com/BALIUJUNAN" target="_blank" rel="noopener" aria-label="GitHub">
         GitHub
       </a>
-      <a href="/rss.xml" aria-label="RSS">RSS</a>
+      <a href="/rss.xml" aria-label="RSS">
+        <span class="footer__rss-dot"></span>
+        RSS
+      </a>
     </div>
   </div>
 </footer>
@@ -24,16 +32,39 @@ const year = new Date().getFullYear();
   .footer {
     margin-top: auto;
     border-top: 1px solid var(--border);
-    padding: var(--space-lg) 0;
+    padding: var(--space-xl) 0;
     font-family: var(--font-mono);
+    position: relative;
+  }
+
+  .footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 212, 255, 0.15) 30%,
+      rgba(255, 98, 0, 0.15) 70%,
+      transparent 100%
+    );
   }
 
   .footer__inner {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
     flex-wrap: wrap;
     gap: var(--space-md);
+  }
+
+  .footer__left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
   }
 
   .footer__copy {
@@ -41,6 +72,17 @@ const year = new Date().getFullYear();
     color: var(--text-muted);
     margin: 0;
     letter-spacing: 0.03em;
+  }
+
+  .footer__tech {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin: 0;
+    opacity: 0.6;
+  }
+
+  .footer__tech a {
+    color: var(--text-secondary);
   }
 
   .footer__links {
@@ -53,9 +95,22 @@ const year = new Date().getFullYear();
 
   .footer__links a {
     color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: color var(--transition);
   }
 
   .footer__links a:hover {
     color: var(--accent);
+  }
+
+  .footer__rss-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    animation: pulse-glow 2s ease-in-out infinite;
   }
 </style>

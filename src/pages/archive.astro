@@ -25,12 +25,24 @@ const postsByYear = posts.reduce(
 const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
 ---
 
-<BaseLayout title="归档" description="文章归档与标签筛选">
+<BaseLayout title="档案室" description="研究档案与标签检索">
   <section class="section">
-    <h1 class="section__title" style="font-size: 1.5rem;">归档</h1>
-    <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">
-      共 {posts.length} 篇文章 · {allCategories.length} 个分类 · {allTags.length} 个标签
-    </p>
+    <div class="page-header">
+      <div class="page-header__meta">
+        <span class="page-header__label">ARCHIVE</span>
+      </div>
+      <h1 class="page-header__title">归档</h1>
+      <p class="page-header__stats">
+        共 <strong>{posts.length}</strong> 篇文章 · <strong>{allCategories.length}</strong> 个分类 · <strong>{allTags.length}</strong> 个标签
+      </p>
+    </div>
+
+    <!-- Search Box -->
+    <div class="search-box">
+      <svg class="search-box__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-box__input" id="archive-search" placeholder="搜索文章..." />
+      <span class="search-box__shortcut">⌘K</span>
+    </div>
 
     <!-- Tags Filter -->
     <div class="tags" style="margin-bottom: var(--space-2xl);">
@@ -46,7 +58,7 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
         <h2 class="archive-year__title">{year}</h2>
         <ul class="archive-list">
           {postsByYear[Number(year)].map((post) => (
-            <li class="archive-item" data-tags={JSON.stringify(post.data.tags)}>
+            <li class="archive-item" data-tags={JSON.stringify(post.data.tags)} data-title={post.data.title.toLowerCase()}>
               <time class="archive-item__date" datetime={post.data.pubDate.toISOString()}>
                 {formatDate(post.data.pubDate)}
               </time>
@@ -61,39 +73,138 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
     ))}
 
     {posts.length === 0 && (
-      <div style="text-align: center; padding: var(--space-3xl) 0; color: var(--text-muted);">
-        <p>暂无文章</p>
+      <div class="empty-state">
+        <div class="empty-state__icon">📁</div>
+        <p class="empty-state__text">暂无文章</p>
       </div>
     )}
   </section>
 </BaseLayout>
 
 <script is:inline>
+  // Tag filter
   document.querySelectorAll('.tag-filter').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tag = btn.dataset.tag;
-
-      // Update active state
       document.querySelectorAll('.tag-filter').forEach((b) => b.classList.remove('tag-filter--active'));
       btn.classList.add('tag-filter--active');
 
-      // Filter posts
       document.querySelectorAll('.archive-item').forEach((item) => {
         const tags = JSON.parse(item.dataset.tags || '[]');
         const show = tag === 'all' || tags.includes(tag);
         item.style.display = show ? '' : 'none';
       });
 
-      // Hide empty years
       document.querySelectorAll('.archive-year').forEach((yearEl) => {
         const visible = yearEl.querySelectorAll('.archive-item[style=""], .archive-item:not([style])');
         yearEl.style.display = visible.length > 0 ? '' : 'none';
       });
     });
   });
+
+  // Search filter
+  const searchInput = document.getElementById('archive-search');
+  searchInput?.addEventListener('input', (e) => {
+    const query = e.target.value.toLowerCase();
+    document.querySelectorAll('.archive-item').forEach((item) => {
+      const title = item.dataset.title || '';
+      const show = !query || title.includes(query);
+      item.style.display = show ? '' : 'none';
+    });
+
+    document.querySelectorAll('.archive-year').forEach((yearEl) => {
+      const visible = yearEl.querySelectorAll('.archive-item[style=""], .archive-item:not([style])');
+      yearEl.style.display = visible.length > 0 ? '' : 'none';
+    });
+  });
 </script>
 
 <style>
+  .page-header {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .page-header__meta {
+    margin-bottom: var(--space-sm);
+  }
+
+  .page-header__label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .page-header__title {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--space-sm);
+  }
+
+  .page-header__stats {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.03em;
+    margin: 0;
+  }
+
+  .page-header__stats strong {
+    color: var(--accent);
+  }
+
+  /* Search Box */
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 0.6rem 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(var(--glass-blur));
+    margin-bottom: var(--space-xl);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .search-box:focus-within {
+    border-color: rgba(255, 98, 0, 0.3);
+    box-shadow: 0 0 0 3px rgba(255, 98, 0, 0.05);
+  }
+
+  .search-box__icon {
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .search-box__input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+  }
+
+  .search-box__input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .search-box__shortcut {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+    opacity: 0.5;
+  }
+
+  /* Tag Filter */
   .tag-filter {
     cursor: pointer;
     border: none;
@@ -105,14 +216,16 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
 
   .tag-filter--active {
     background: var(--accent) !important;
-    color: #111 !important;
+    color: #fff !important;
     border-color: var(--accent) !important;
+    box-shadow: 0 0 8px var(--accent-glow);
   }
 
   .tag-filter--active::before {
     opacity: 0;
   }
 
+  /* Archive Year */
   .archive-year {
     margin-bottom: var(--space-2xl);
   }
@@ -140,6 +253,11 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
     padding: var(--space-sm) 0;
     border-bottom: 1px solid var(--border);
     font-family: var(--font-mono);
+    transition: background var(--transition);
+  }
+
+  .archive-item:hover {
+    background: var(--accent-light);
   }
 
   .archive-item__date {
@@ -164,12 +282,30 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
 
   .archive-item__category {
     font-size: 0.7rem;
-    color: var(--accent);
+    color: var(--cyan);
     white-space: nowrap;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    border: 1px solid var(--accent);
+    border: 1px solid rgba(0, 212, 255, 0.3);
     padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: var(--space-3xl) 0;
+    color: var(--text-muted);
+  }
+
+  .empty-state__icon {
+    font-size: 2rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .empty-state__text {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--text-secondary);
   }
 
   @media (max-width: 768px) {
@@ -180,6 +316,10 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
 
     .archive-item__category {
       margin-left: auto;
+    }
+
+    .search-box__shortcut {
+      display: none;
     }
   }
 </style>

@@ -6,14 +6,22 @@ import ProjectCard from '../components/ProjectCard.astro';
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.sortOrder - b.data.sortOrder
 );
+
+const activeCount = projects.filter(p => p.data.status === 'active').length;
+const completedCount = projects.filter(p => p.data.status === 'completed').length;
 ---
 
-<BaseLayout title="项目" description="个人项目作品展示">
+<BaseLayout title="实验项目" description="实验设施与项目档案">
   <section class="section">
-    <h1 class="section__title" style="font-size: 1.5rem;">项目档案</h1>
-    <p style="color: var(--text-secondary); margin-bottom: var(--space-2xl); font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.03em;">
-      FIELD OPERATIONS & DEVELOPMENT LOGS
-    </p>
+    <div class="page-header">
+      <div class="page-header__meta">
+        <span class="page-header__label">PROJECTS</span>
+      </div>
+      <h1 class="page-header__title">项目</h1>
+      <p class="page-header__stats">
+        共 <strong>{projects.length}</strong> 个项目 · <strong>{activeCount}</strong> 进行中 · <strong>{completedCount}</strong> 已完成
+      </p>
+    </div>
 
     {projects.length > 0 ? (
       <div class="grid grid--2">
@@ -22,10 +30,70 @@ const projects = (await getCollection('projects')).sort(
         ))}
       </div>
     ) : (
-      <div style="text-align: center; padding: var(--space-3xl) 0; color: var(--text-muted);">
-        <p style="font-size: 1.2rem; margin-bottom: var(--space-md);">🚀</p>
-        <p>还没有项目，去 <code>src/content/projects/</code> 添加吧！</p>
+      <div class="empty-state">
+        <div class="empty-state__icon">🔬</div>
+        <p class="empty-state__text">暂无项目</p>
+        <p class="empty-state__hint">前往 <code>src/content/projects/</code> 添加第一个项目</p>
       </div>
     )}
   </section>
 </BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .page-header__meta {
+    margin-bottom: var(--space-sm);
+  }
+
+  .page-header__label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .page-header__title {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--space-sm);
+  }
+
+  .page-header__stats {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.03em;
+    margin: 0;
+  }
+
+  .page-header__stats strong {
+    color: var(--accent);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: var(--space-3xl) 0;
+    color: var(--text-muted);
+  }
+
+  .empty-state__icon {
+    font-size: 2rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .empty-state__text {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    margin-bottom: var(--space-sm);
+    color: var(--text-secondary);
+  }
+
+  .empty-state__hint {
+    font-size: 0.85rem;
+  }
+</style>

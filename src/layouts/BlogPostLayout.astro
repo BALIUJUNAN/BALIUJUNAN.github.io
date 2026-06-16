@@ -16,24 +16,32 @@ const formatDate = (d: Date) =>
   d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 
 const readingTime = Math.max(1, Math.ceil(post.body!.split(/\s+/).length / 200));
+
+const logId = `RL-${String(pubDate.getFullYear()).slice(2)}${String(pubDate.getMonth() + 1).padStart(2, '0')}${String(pubDate.getDate()).padStart(2, '0')}`;
 ---
 
 <BaseLayout title={title} description={description}>
-  <article class="post container--narrow" style="max-width: var(--content-width); margin: 0 auto;">
-    <!-- Post Header — Archive Card -->
-    <header class="post__header">
-      <div class="post__header-label">DOCUMENT / {category.toUpperCase()}</div>
+  <!-- Reading Progress Bar -->
+  <div class="reading-progress" id="reading-progress"></div>
 
-      <div class="post-meta" style="margin-bottom: var(--space-md);">
-        <span class="post-meta__item">DATE / {formatDate(pubDate)}</span>
-        <span class="post-meta__item">CLASS / {category}</span>
-        <span class="post-meta__item">READ / {readingTime} MIN</span>
+  <article class="post container--narrow" style="max-width: var(--content-width); margin: 0 auto;">
+    <!-- Post Header — Research Log Card -->
+    <header class="post__header">
+      <div class="post__header-top">
+        <span class="post__header-id">{logId}</span>
+        <span class="post__header-class">{category}</span>
       </div>
 
-      <h1 style="margin-bottom: var(--space-md);">{title}</h1>
-      <p style="color: var(--text-secondary); font-size: 1rem; margin-bottom: var(--space-lg);">
-        {description}
-      </p>
+      <div class="post-meta" style="margin-bottom: var(--space-md);">
+        <span class="post-meta__item">发布于 {formatDate(pubDate)}</span>
+        <span class="post-meta__item">约 {readingTime} 分钟</span>
+        {updatedDate && (
+          <span class="post-meta__item">更新于 {formatDate(updatedDate)}</span>
+        )}
+      </div>
+
+      <h1 class="post__title">{title}</h1>
+      <p class="post__desc">{description}</p>
 
       {tags.length > 0 && (
         <div class="tags">
@@ -42,15 +50,7 @@ const readingTime = Math.max(1, Math.ceil(post.body!.split(/\s+/).length / 200))
           ))}
         </div>
       )}
-
-      {updatedDate && (
-        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: var(--space-md);">
-          最后更新于 {formatDate(updatedDate)}
-        </p>
-      )}
     </header>
-
-    <hr />
 
     <!-- Table of Contents -->
     {headings.length > 0 && (
@@ -74,64 +74,159 @@ const readingTime = Math.max(1, Math.ceil(post.body!.split(/\s+/).length / 200))
     </div>
 
     <!-- Prev / Next -->
-    <nav class="post-nav" style="margin-top: var(--space-3xl); padding-top: var(--space-xl); border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: var(--space-lg); flex-wrap: wrap;">
+    <nav class="post-nav">
       {prevPost ? (
-        <a href={`/blog/${prevPost.id}/`} class="post-nav__link" style="flex: 1; min-width: 200px;">
-          <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em;">← PREV DOC</span>
-          <span style="display: block; font-weight: 600; color: var(--text-primary); font-family: var(--font-display); letter-spacing: 0.02em; margin-top: 0.25rem;">{prevPost.data.title}</span>
+        <a href={`/blog/${prevPost.id}/`} class="post-nav__link">
+          <span class="post-nav__label">← 上一篇</span>
+          <span class="post-nav__title">{prevPost.data.title}</span>
         </a>
       ) : <div style="flex: 1;" />}
       {nextPost ? (
-        <a href={`/blog/${nextPost.id}/`} class="post-nav__link" style="flex: 1; min-width: 200px; text-align: right;">
-          <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em;">NEXT DOC →</span>
-          <span style="display: block; font-weight: 600; color: var(--text-primary); font-family: var(--font-display); letter-spacing: 0.02em; margin-top: 0.25rem;">{nextPost.data.title}</span>
+        <a href={`/blog/${nextPost.id}/`} class="post-nav__link post-nav__link--next">
+          <span class="post-nav__label">后一篇 →</span>
+          <span class="post-nav__title">{nextPost.data.title}</span>
         </a>
       ) : <div style="flex: 1;" />}
     </nav>
   </article>
 </BaseLayout>
 
+<script is:inline>
+  // Reading progress bar
+  function updateProgress() {
+    const bar = document.getElementById('reading-progress');
+    if (!bar) return;
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    bar.style.width = progress + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+</script>
+
 <style>
+  /* Reading progress bar */
+  .reading-progress {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    z-index: 99;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  /* Post Header */
   .post__header {
     position: relative;
     margin-top: var(--space-2xl);
     padding: var(--space-2xl);
     background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-left: 6px solid var(--accent);
-    box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.12);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(var(--glass-blur));
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
   }
 
-  .post__header-label {
+  .post__header::before {
+    content: '';
     position: absolute;
-    top: -13px;
-    left: 24px;
-    padding: 2px 10px;
-    background: var(--accent);
-    color: #111;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--cyan), var(--accent));
   }
 
-  .post__header h1 {
+  .post__header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .post__header-id {
+    color: var(--accent);
+    font-weight: 700;
+    opacity: 0.7;
+  }
+
+  .post__header-class {
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .post__title {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    line-height: 1;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
     letter-spacing: 0.02em;
-    text-transform: none;
+    margin-bottom: var(--space-md);
+    color: var(--text-primary);
+  }
+
+  .post__desc {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    margin-bottom: var(--space-lg);
+    line-height: 1.7;
+  }
+
+  /* Post Nav */
+  .post-nav {
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    flex-wrap: wrap;
   }
 
   .post-nav__link {
+    flex: 1;
+    min-width: 200px;
     padding: var(--space-md);
-    border-radius: 0;
-    transition: background var(--transition);
+    border-radius: var(--radius-md);
+    transition: background var(--transition), border-color var(--transition);
     border: 1px solid transparent;
+    text-decoration: none;
   }
 
   .post-nav__link:hover {
-    background: var(--bg-secondary);
-    border-color: var(--border);
+    background: var(--card-bg);
+    border-color: rgba(255, 98, 0, 0.15);
+  }
+
+  .post-nav__link--next {
+    text-align: right;
+  }
+
+  .post-nav__label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+
+  .post-nav__title {
+    display: block;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+    margin-top: 0.25rem;
+  }
+
+  .post-nav__link:hover .post-nav__title {
+    color: var(--accent);
   }
 </style>
