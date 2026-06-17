@@ -24,11 +24,23 @@ const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
     </div>
 
     {posts.length > 0 ? (
-      <div class="grid grid--2">
-        {posts.map((post) => (
-          <PostCard post={post} />
-        ))}
-      </div>
+      <>
+        <!-- Category Filter -->
+        <div class="blog-filter" style="margin-bottom: var(--space-2xl);">
+          <button class="tag category-filter category-filter--active" data-category="all">全部</button>
+          {categories.map((cat) => (
+            <button class="tag category-filter" data-category={cat}>{cat}</button>
+          ))}
+        </div>
+
+        <div class="grid grid--2" id="blog-grid">
+          {posts.map((post) => (
+            <div class="blog-item" data-category={post.data.category}>
+              <PostCard post={post} />
+            </div>
+          ))}
+        </div>
+      </>
     ) : (
       <div class="empty-state">
         <div class="empty-state__icon">📋</div>
@@ -38,6 +50,25 @@ const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
     )}
   </section>
 </BaseLayout>
+
+<script is:inline>
+  // Category filter for blog index
+  document.querySelectorAll('.category-filter').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const category = btn.dataset.category;
+      document.querySelectorAll('.category-filter').forEach((b) => b.classList.remove('category-filter--active'));
+      btn.classList.add('category-filter--active');
+
+      document.querySelectorAll('.blog-item').forEach((item) => {
+        if (category === 'all' || item.dataset.category === category) {
+          item.classList.remove('blog-item--hidden');
+        } else {
+          item.classList.add('blog-item--hidden');
+        }
+      });
+    });
+  });
+</script>
 
 <style>
   .page-header {
@@ -95,5 +126,34 @@ const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 
   .empty-state__hint {
     font-size: 0.85rem;
+  }
+
+  /* Category Filter */
+  .category-filter {
+    cursor: pointer;
+    border: none;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
+  .category-filter--active {
+    background: var(--accent) !important;
+    color: #fff !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  .category-filter--active::before {
+    opacity: 0;
+  }
+
+  .blog-item {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .blog-item--hidden {
+    display: none;
   }
 </style>

@@ -4,6 +4,73 @@
    Palette: Deep Black · Cold White · High-Orange · Cyan
    ======================================== */
 
+/* ---------- Self-hosted Fonts ---------- */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/noto-sans-sc-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/noto-sans-sc-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-700.woff2') format('woff2');
+}
+
 /* ---------- CSS Variables ---------- */
 :root {
   /* Colors — Light (Sterile Lab Mode) */
@@ -375,7 +442,9 @@ pre code {
 }
 
 /* --- Shiki dual-theme activation --- */
-html[data-theme='dark'] pre.astro-code {
+/* Dark mode: use dark token colors */
+html[data-theme='dark'] pre.astro-code,
+html[data-theme='dark'] pre {
   background-color: #0d0d1a !important;
   color: #dbe4ee !important;
 }
@@ -384,15 +453,28 @@ html[data-theme='dark'] pre.astro-code .line span {
   color: var(--shiki-dark) !important;
 }
 
-html:not([data-theme='dark']) pre.astro-code {
-  background-color: #1a1a2e !important;
-  color: #dbe4ee !important;
+/* Light mode: use light token colors on a styled dark terminal */
+html:not([data-theme='dark']) pre.astro-code,
+html:not([data-theme='dark']) pre {
+  background-color: #f6f8fa !important;
+  color: #24292f !important;
 }
 
-/* Keep terminal dark in both themes — it's a terminal, always dark */
-pre[data-language]::before {
-  background: rgba(255, 98, 0, 0.08);
-  border-bottom-color: rgba(255, 98, 0, 0.15);
+html:not([data-theme='dark']) pre.astro-code .line span {
+  color: var(--shiki-light) !important;
+}
+
+/* Light mode terminal header bar: adapt colors */
+html:not([data-theme='dark']) pre::before {
+  background: rgba(255, 98, 0, 0.06);
+  border-bottom-color: rgba(255, 98, 0, 0.12);
+  color: var(--accent);
+}
+
+/* Light mode: subtle border */
+html:not([data-theme='dark']) pre {
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 }
 
 /* ---------- Tags (Chip / ID Label) ---------- */
@@ -683,6 +765,110 @@ pre[data-language]::before {
 .fade-in-delay-2 { animation-delay: 0.2s; }
 .fade-in-delay-3 { animation-delay: 0.3s; }
 .fade-in-delay-4 { animation-delay: 0.4s; }
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Code Copy Button ---------- */
+.code-wrapper {
+  position: relative;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.5rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  background: rgba(255, 98, 0, 0.08);
+  color: #8a8a9a;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  transition:
+    background var(--transition),
+    color var(--transition),
+    border-color var(--transition);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+html:not([data-theme='dark']) .copy-btn {
+  border-color: rgba(0, 0, 0, 0.12);
+  background: rgba(255, 98, 0, 0.06);
+  color: #5a6270;
+}
+
+pre:hover .copy-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.copy-btn:hover {
+  background: rgba(255, 98, 0, 0.2);
+  color: var(--accent);
+  border-color: rgba(255, 98, 0, 0.4);
+}
+
+.copy-btn--copied {
+  background: rgba(40, 200, 64, 0.15);
+  color: #28c840;
+  border-color: rgba(40, 200, 64, 0.4);
+}
+
+/* ---------- Back to Top ---------- */
+.back-to-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 90;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  backdrop-filter: blur(var(--glass-blur));
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    border-color var(--transition),
+    color var(--transition);
+  pointer-events: none;
+}
+
+.back-to-top--visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 
 /* ---------- Background Canvas ---------- */
 #lab-canvas {

@@ -15,12 +15,37 @@ const { title, description, pubDate, updatedDate, category, tags } = post.data;
 const formatDate = (d: Date) =>
   d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 
-const readingTime = Math.max(1, Math.ceil(post.body!.split(/\s+/).length / 200));
+// #1 兼容中英文的阅读时间估算 & #3 body fallback
+const rawBody = (post.body || '').replace(/<[^>]*>/g, '');
+const charCount = rawBody.length;
+const wordCount = charCount > 1000
+  ? `${(charCount / 1000).toFixed(1)}k`
+  : String(charCount);
+const readingTime = Math.max(1, Math.ceil(charCount / 400));
 
 const logId = `RL-${String(pubDate.getFullYear()).slice(2)}${String(pubDate.getMonth() + 1).padStart(2, '0')}${String(pubDate.getDate()).padStart(2, '0')}`;
+
+// #11 JSON-LD Article structured data
+const articleLD = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": title,
+  "description": description,
+  "datePublished": pubDate.toISOString(),
+  ...(updatedDate ? { "dateModified": updatedDate.toISOString() } : {}),
+  "author": { "@type": "Person", "name": "BALIUJUNAN" },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": new URL(Astro.url.pathname, Astro.site).href,
+  },
+  "wordCount": charCount,
+};
 ---
 
 <BaseLayout title={title} description={description}>
+  <!-- #11 JSON-LD Article -->
+  <script type="application/ld+json" set:html={JSON.stringify(articleLD)} />
+
   <!-- Reading Progress Bar -->
   <div class="reading-progress" id="reading-progress"></div>
 
@@ -34,6 +59,7 @@ const logId = `RL-${String(pubDate.getFullYear()).slice(2)}${String(pubDate.getM
 
       <div class="post-meta" style="margin-bottom: var(--space-md);">
         <span class="post-meta__item">发布于 {formatDate(pubDate)}</span>
+        <span class="post-meta__item">{wordCount} 字</span>
         <span class="post-meta__item">约 {readingTime} 分钟</span>
         {updatedDate && (
           <span class="post-meta__item">更新于 {formatDate(updatedDate)}</span>
@@ -88,6 +114,18 @@ const logId = `RL-${String(pubDate.getFullYear()).slice(2)}${String(pubDate.getM
         </a>
       ) : <div style="flex: 1;" />}
     </nav>
+
+    <!-- Giscus 评论系统 -->
+    <section class="comments-section">
+      <h2 class="section__title">评论</h2>
+      <div id="giscus-container">
+        <div class="giscus-placeholder">
+          <p style="color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-mono);">
+            评论由 <a href="https://giscus.app" target="_blank" rel="noopener">Giscus</a> 驱动，需要 GitHub 登录。
+          </p>
+        </div>
+      </div>
+    </section>
   </article>
 </BaseLayout>
 
@@ -103,6 +141,111 @@ const logId = `RL-${String(pubDate.getFullYear()).slice(2)}${String(pubDate.getM
   }
   window.addEventListener('scroll', updateProgress, { passive: true });
   updateProgress();
+
+  // Code copy button
+  document.querySelectorAll('pre').forEach((pre) => {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.setAttribute('aria-label', '复制代码');
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`;
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+
+    btn.addEventListener('click', async () => {
+      const code = pre.querySelector('code');
+      const text = code ? code.textContent || '' : pre.textContent || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.classList.add('copy-btn--copied');
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`;
+        setTimeout(() => {
+          btn.classList.remove('copy-btn--copied');
+          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`;
+        }, 2000);
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+    });
+  });
+
+  // Giscus 评论加载
+  (function () {
+    const container = document.getElementById('giscus-container');
+    if (!container) return;
+
+    // Giscus 配置（在 https://giscus.app/zh-CN 生成）
+    // 1. 开启仓库 Discussions：Settings → General → Features → 勾选 Discussions
+    // 2. 创建分类：Discussions → New category → 名称 "Blog Comments"
+    // 3. 访问 https://giscus.app/zh-CN 选择仓库和分类，复制生成的 repoId / categoryId
+    const GISCUS_CONFIG = {
+      repo: 'BALIUJUNAN/BALIUJUNAN.github.io',
+      repoId: 'R_kgDOS7e3sQ',
+      category: 'Blog Comments',
+      categoryId: 'DIC_kwDOS7e3sc4C_VVZ',
+      mapping: 'pathname',
+      strict: '0',
+      reactionsEnabled: '1',
+      emitMetadata: '0',
+      inputPosition: 'top',
+      lang: 'zh-CN',
+    };
+
+    // 检查配置是否已填写
+    if (!GISCUS_CONFIG.repoId || GISCUS_CONFIG.repoId.startsWith('R_kgDOO')) {
+      // 配置未填写，显示提示占位
+      container.innerHTML = [
+        '<div class="giscus-setup-guide">',
+        '  <div class="giscus-setup-guide__icon">💬</div>',
+        '  <p class="giscus-setup-guide__title">评论功能待配置</p>',
+        '  <p class="giscus-setup-guide__desc">需要完成以下步骤启用 Giscus 评论：</p>',
+        '  <ol class="giscus-setup-guide__steps">',
+        '    <li>在 GitHub 仓库 <code>Settings → General → Features</code> 中开启 <strong>Discussions</strong></li>',
+        '    <li>进入 <a href="https://github.com/BALIUJUNAN/BALIUJUNAN.github.io/discussions/categories" target="_blank" rel="noopener">Discussions → 新建分类</a>，创建名为 <code>Blog Comments</code> 的分类</li>',
+        '    <li>访问 <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener">giscus.app/zh-CN</a>，选择仓库和分类，复制生成的配置</li>',
+        '    <li>将 <code>repoId</code> 和 <code>categoryId</code> 填入 <code>src/layouts/BlogPostLayout.astro</code></li>',
+        '  </ol>',
+        '</div>',
+      ].join('\n');
+      return;
+    }
+
+    // 根据主题选择 Giscus 配色
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark'
+      ? 'dark_dimmed' : 'light';
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.setAttribute('data-repo', GISCUS_CONFIG.repo);
+    script.setAttribute('data-repo-id', GISCUS_CONFIG.repoId);
+    script.setAttribute('data-category', GISCUS_CONFIG.category);
+    script.setAttribute('data-category-id', GISCUS_CONFIG.categoryId);
+    script.setAttribute('data-mapping', GISCUS_CONFIG.mapping);
+    script.setAttribute('data-strict', GISCUS_CONFIG.strict);
+    script.setAttribute('data-reactions-enabled', GISCUS_CONFIG.reactionsEnabled);
+    script.setAttribute('data-emit-metadata', GISCUS_CONFIG.emitMetadata);
+    script.setAttribute('data-input-position', GISCUS_CONFIG.inputPosition);
+    script.setAttribute('data-theme', theme);
+    script.setAttribute('data-lang', GISCUS_CONFIG.lang);
+    script.setAttribute('crossorigin', 'anonymous');
+    script.async = true;
+
+    // 清空占位内容并加载
+    container.innerHTML = '';
+    container.appendChild(script);
+
+    // 跟随主题切换更新 Giscus 主题
+    const observer = new MutationObserver(() => {
+      const iframe = container.querySelector('iframe.giscus-frame');
+      if (!iframe) return;
+      const newTheme = document.documentElement.getAttribute('data-theme') === 'dark'
+        ? 'dark_dimmed' : 'light';
+      iframe.contentWindow?.postMessage(
+        { giscus: { setConfig: { theme: newTheme } } },
+        'https://giscus.app'
+      );
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  })();
 </script>
 
 <style>
@@ -228,5 +371,98 @@ const logId = `RL-${String(pubDate.getFullYear()).slice(2)}${String(pubDate.getM
 
   .post-nav__link:hover .post-nav__title {
     color: var(--accent);
+  }
+
+  /* Comments Section */
+  .comments-section {
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--border);
+  }
+
+  .comments-section .section__title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: var(--space-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .comments-section .section__title::before {
+    content: '//';
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    opacity: 0.7;
+  }
+
+  #giscus-container {
+    min-height: 200px;
+  }
+
+  /* Giscus Setup Guide */
+  .giscus-setup-guide {
+    text-align: center;
+    padding: var(--space-2xl);
+    border: 1px dashed rgba(255, 98, 0, 0.3);
+    border-radius: var(--radius-md);
+    background: rgba(255, 98, 0, 0.03);
+  }
+
+  .giscus-setup-guide__icon {
+    font-size: 2rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .giscus-setup-guide__title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: var(--space-sm);
+    letter-spacing: 0.04em;
+  }
+
+  .giscus-setup-guide__desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-lg);
+  }
+
+  .giscus-setup-guide__steps {
+    text-align: left;
+    max-width: 540px;
+    margin: 0 auto;
+    padding-left: var(--space-xl);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .giscus-setup-guide__steps li {
+    margin-bottom: var(--space-sm);
+  }
+
+  .giscus-setup-guide__steps a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .giscus-setup-guide__steps code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    background: var(--code-bg);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+
+  .giscus-setup-guide__steps strong {
+    color: var(--text-primary);
   }
 </style>

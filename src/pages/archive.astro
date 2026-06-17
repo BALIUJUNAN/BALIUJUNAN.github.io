@@ -82,41 +82,68 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
 </BaseLayout>
 
 <script is:inline>
-  // Tag filter
-  document.querySelectorAll('.tag-filter').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tag = btn.dataset.tag;
-      document.querySelectorAll('.tag-filter').forEach((b) => b.classList.remove('tag-filter--active'));
-      btn.classList.add('tag-filter--active');
-
-      document.querySelectorAll('.archive-item').forEach((item) => {
-        const tags = JSON.parse(item.dataset.tags || '[]');
-        const show = tag === 'all' || tags.includes(tag);
-        item.style.display = show ? '' : 'none';
-      });
-
-      document.querySelectorAll('.archive-year').forEach((yearEl) => {
-        const visible = yearEl.querySelectorAll('.archive-item[style=""], .archive-item:not([style])');
-        yearEl.style.display = visible.length > 0 ? '' : 'none';
-      });
-    });
-  });
-
-  // Search filter
+  // Combined filter: tag + search work together
+  let activeTag = 'all';
   const searchInput = document.getElementById('archive-search');
-  searchInput?.addEventListener('input', (e) => {
-    const query = e.target.value.toLowerCase();
+
+  function applyFilters() {
+    const query = (searchInput?.value || '').toLowerCase().trim();
+
     document.querySelectorAll('.archive-item').forEach((item) => {
+      const tags = JSON.parse(item.dataset.tags || '[]');
       const title = item.dataset.title || '';
-      const show = !query || title.includes(query);
-      item.style.display = show ? '' : 'none';
+      const tagMatch = activeTag === 'all' || tags.includes(activeTag);
+      const searchMatch = !query || title.includes(query);
+      item.style.display = (tagMatch && searchMatch) ? '' : 'none';
     });
 
     document.querySelectorAll('.archive-year').forEach((yearEl) => {
       const visible = yearEl.querySelectorAll('.archive-item[style=""], .archive-item:not([style])');
       yearEl.style.display = visible.length > 0 ? '' : 'none';
     });
+  }
+
+  function setTag(tag) {
+    activeTag = tag;
+    document.querySelectorAll('.tag-filter').forEach((b) => b.classList.remove('tag-filter--active'));
+    const activeBtn = document.querySelector(`.tag-filter[data-tag="${tag}"]`);
+    if (activeBtn) activeBtn.classList.add('tag-filter--active');
+    applyFilters();
+  }
+
+  // Tag filter buttons
+  document.querySelectorAll('.tag-filter').forEach((btn) => {
+    btn.addEventListener('click', () => setTag(btn.dataset.tag));
   });
+
+  // Search input
+  searchInput?.addEventListener('input', () => applyFilters());
+
+  // ⌘K / Ctrl+K shortcut to focus search
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      searchInput?.focus();
+      searchInput?.select();
+    }
+    // Escape to clear search and blur
+    if (e.key === 'Escape') {
+      if (searchInput) {
+        searchInput.value = '';
+        applyFilters();
+      }
+      searchInput?.blur();
+    }
+  });
+
+  // URL query parameter: auto-activate tag filter from ?tag=xxx
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const tagParam = params.get('tag');
+    if (tagParam) {
+      setTag(tagParam);
+    }
+  })();
 </script>
 
 <style>

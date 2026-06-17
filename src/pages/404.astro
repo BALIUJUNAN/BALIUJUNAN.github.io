@@ -27,21 +27,115 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <span class="error-page__terminal-dot" style="background: #28c840;"></span>
           <span class="error-page__terminal-label">SYSTEM LOG</span>
         </div>
-        <div class="error-page__terminal-body">
-          <p><span class="error-page__prompt">&gt;</span> 正在检索目标路径...</p>
-          <p><span class="error-page__prompt">&gt;</span> <span style="color: #ff4757;">ERROR: 页面未找到</span></p>
-          <p><span class="error-page__prompt">&gt;</span> 请检查 URL 是否正确，或返回首页</p>
-          <p><span class="error-page__prompt error-page__prompt--blink">█</span></p>
+        <div class="error-page__terminal-body" id="terminal-log">
+          <p data-delay="0"><span class="error-page__prompt">&gt;</span> <span class="typewriter" data-text="正在检索目标路径...">█</span></p>
+          <p data-delay="800"><span class="error-page__prompt">&gt;</span> <span style="color: #ff4757;" class="typewriter" data-text="ERROR: 页面未找到 (404)">█</span></p>
+          <p data-delay="1600"><span class="error-page__prompt">&gt;</span> <span class="typewriter" data-text="该路径在当前站点中不存在">█</span></p>
+          <p data-delay="2400"><span class="error-page__prompt">&gt;</span> <span class="typewriter" data-text="建议检查 URL 或返回首页">█</span></p>
+          <p data-delay="3200"><span class="error-page__prompt">&gt;</span> <span class="typewriter" data-text="PATH: " id="path-display">█</span></p>
+          <p data-delay="4000"><span class="error-page__prompt error-page__prompt--blink">█</span></p>
+        </div>
+      </div>
+
+      <div class="error-page__quick-links">
+        <p class="error-page__quick-label">你可能在找：</p>
+        <div class="error-page__suggestions" id="suggestions">
+          <a href="/" class="error-page__suggestion">
+            <span class="error-page__suggestion-icon">🏠</span>
+            <span>首页</span>
+          </a>
+          <a href="/blog/" class="error-page__suggestion">
+            <span class="error-page__suggestion-icon">📝</span>
+            <span>文章</span>
+          </a>
+          <a href="/projects/" class="error-page__suggestion">
+            <span class="error-page__suggestion-icon">🔬</span>
+            <span>项目</span>
+          </a>
+          <a href="/about/" class="error-page__suggestion">
+            <span class="error-page__suggestion-icon">👤</span>
+            <span>关于</span>
+          </a>
         </div>
       </div>
 
       <div class="error-page__actions">
         <a href="/" class="btn btn--primary">返回首页 →</a>
-        <a href="/blog/" class="btn btn--outline">查看文章</a>
+        <a href="javascript:history.back()" class="btn btn--outline">返回上一页</a>
       </div>
+
+      <p class="error-page__hint" id="countdown-hint">
+        <span class="error-page__hint-dot"></span>
+        <span id="countdown-text">10 秒后自动跳转首页</span>
+      </p>
     </div>
   </section>
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    // Typewriter effect for terminal log
+    document.querySelectorAll('.typewriter').forEach((el) => {
+      const text = el.dataset.text || '';
+      const delay = parseInt(el.parentElement?.dataset?.delay || '0', 10);
+      el.textContent = '';
+
+      setTimeout(() => {
+        let i = 0;
+        const cursor = document.createElement('span');
+        cursor.className = 'error-page__prompt--blink';
+        cursor.textContent = '█';
+        el.appendChild(cursor);
+
+        const interval = setInterval(() => {
+          if (i < text.length) {
+            cursor.before(document.createTextNode(text[i]));
+            i++;
+          } else {
+            clearInterval(interval);
+            cursor.remove();
+          }
+        }, 35);
+      }, delay);
+    });
+
+    // Display current path
+    const pathEl = document.getElementById('path-display');
+    if (pathEl) {
+      setTimeout(() => {
+        const cursor = pathEl.querySelector('.error-page__prompt--blink') || pathEl;
+        const pathText = window.location.pathname;
+        pathEl.textContent = '';
+        pathEl.appendChild(document.createTextNode('PATH: ' + pathText));
+      }, 3600);
+    }
+
+    // Countdown auto-redirect
+    let seconds = 10;
+    const countdownText = document.getElementById('countdown-text');
+    const countdownHint = document.getElementById('countdown-hint');
+
+    if (countdownText && countdownHint) {
+      const interval = setInterval(() => {
+        seconds--;
+        if (seconds <= 0) {
+          clearInterval(interval);
+          window.location.href = '/';
+        } else {
+          countdownText.textContent = seconds + ' 秒后自动跳转首页';
+        }
+      }, 1000);
+
+      // Cancel on any user interaction
+      const cancel = () => {
+        clearInterval(interval);
+        countdownHint.style.display = 'none';
+      };
+      document.addEventListener('click', cancel, { once: true });
+      document.addEventListener('keydown', cancel, { once: true });
+    }
+  })();
+</script>
 
 <style>
   .error-page {
@@ -162,5 +256,76 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     gap: var(--space-md);
     justify-content: center;
     flex-wrap: wrap;
+    margin-bottom: var(--space-xl);
+  }
+
+  /* Quick Links / Suggestions */
+  .error-page__quick-links {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .error-page__quick-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: var(--space-md);
+    text-align: center;
+  }
+
+  .error-page__suggestions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .error-page__suggestion {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    background: var(--card-bg);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition:
+      border-color var(--transition),
+      color var(--transition),
+      transform var(--transition);
+  }
+
+  .error-page__suggestion:hover {
+    border-color: rgba(255, 98, 0, 0.3);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .error-page__suggestion-icon {
+    font-size: 1.1rem;
+  }
+
+  /* Countdown hint */
+  .error-page__hint {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .error-page__hint-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-glow 2s ease-in-out infinite;
   }
 </style>
